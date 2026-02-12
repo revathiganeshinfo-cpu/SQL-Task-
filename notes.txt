@@ -1,1 +1,169 @@
 
+*****     SQL TasK     *****
+
+
+// * Create Customers Table *
+
+create table customers (
+    Id int primary key auto_increment,
+    Name varchar(50),
+    Email varchar(50),
+    Address TEXT
+);
+
+select * from customers;
+
+
+// * Create Orders Table *
+
+
+create table orders (
+    Id int primary key auto_increment,
+    Customer_id int,
+    Order_date date,
+    Total_amount decimal(10,2),
+    foreign key (Customer_id) references customers(Id)
+);
+
+select * from orders;
+
+
+// * Create Products Table *
+
+create table products (
+    Id int primary key auto_increment,
+    Name varchar(50),
+    Price decimal(10,2),
+    Description TEXT
+);
+
+select * from products;
+
+
+// * Insert Data into Customers *
+
+insert into customers (Name, Email, Address) values 
+('Ram', 'ram@example.com', 'Kurinji Street'),
+('Sam', 'sam@example.com', 'Mullai Street'),
+('Ragu', 'ragu@example.com', 'Marutham Street'),
+('Loki', 'loki@example.com', 'Valluvar Street'),
+('Ganesh', 'ganesh@example.com', 'Vanji Street'),
+('Yuvan', 'yuvan@example.com', 'Vallabai Street');
+
+select * from customers;
+
+
+// * Insert Data into Products *
+
+insert into products (Name, Price, Description) values
+('Laptop', 85000.00, 'Fast, reliable, and ready for your everyday work.'),
+('Mobile', 30000.00, 'Everything you need, right in your hand.'),
+('Smart_Watch', 8500.00, 'Smarter time, smarter life.'),
+('HeadPhone', 3000.00, 'Clear sound, pure comfort.'),
+('Camera', 100000.00, 'High quality photography device.');
+
+select * from products;
+
+
+// * Insert Data into Orders *
+
+insert into orders (Customer_id, Order_date, Total_amount) values
+(1, '2026-02-03', 85000.00),
+(2, '2026-02-05', 30000.00),
+(3, '2026-02-07', 8500.00),
+(4, '2026-02-08', 3000.00),
+(5, '2026-02-10', 100000.00),
+(1, '2026-02-11', 3000.00);
+
+select * from orders;
+
+
+***   QUERIES   ***
+
+//  1. Retrieve all customers who have placed an order in the last 30 days.
+
+select * from customers
+where Id in (
+    select Customer_id from orders
+    where Order_date >= CURDATE() - interval 30 day
+);
+
+
+// 2. Get the total amount of all orders placed by each customer.
+
+select customers.Name, SUM(orders.Total_amount) as Total_Spent
+from customers
+join orders on customers.Id = orders.Customer_id
+group by customers.Name;
+
+
+// 3. Update the price of Product with Id = 3 to 45.00.
+
+update products
+set Price = 45.00
+where Id = 3;
+
+select * from products;
+
+
+// 4. Add a new column 'discount' to the products table.
+
+alter table products
+add column discount decimal(10,2) default 0.00;
+
+select * from products;
+
+
+// 5. Retrieve the top 3 products with the highest price.
+
+select * from products
+order by Price desc
+limit 3;
+
+
+// 6. Get the names of customers who have ordered Product A.
+
+select customers.Name
+from customers
+join orders on customers.Id = orders.Customer_id
+join order_items on orders.Id = order_items.Order_Id
+where order_items.Product_Id = 1;
+
+
+// 7.Join the orders and customers tables to retrieve the customer's name and order date for each order. 
+
+select customers.Name, orders.Order_date
+from customers
+join orders on customers.Id = orders.Customer_id;
+
+
+// 8. Retrieve the orders with a total amount greater than 150.00.
+
+select * from orders
+where Total_amount > 150.00;
+
+
+// 9. Normalize the database by creating a separate table for order items.
+
+create table order_items (
+    Id int primary key auto_increment,
+    Order_Id int,
+    Product_Id int,
+    Quantity int,
+    Unit_Price decimal(10,2),
+    foreign key (Order_Id) references orders(Id),
+    foreign key (Product_Id) references products(Id)
+);
+
+insert into order_items (Order_Id, Product_Id, Quantity, Unit_Price) values
+(1, 1, 1, 85000.00),
+(2, 2, 1, 30000.00),
+(6, 4, 1, 3000.00);
+
+select * from order_items;
+
+
+// 10. Retrieve the average total of all orders.
+
+select avg(Total_amount) as Average_Order_Value
+from orders;
